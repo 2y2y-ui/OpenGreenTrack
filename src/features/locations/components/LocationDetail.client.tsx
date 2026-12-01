@@ -12,6 +12,8 @@ import { RefreshingIndicator } from '@/components/ui/RefreshingIndicator';
 import { LoadingIndicator } from '@/components/ui/PageLoading';
 import { useFiscalYear } from '@/hooks/useFiscalYear';
 import { useAppRefresh } from '@/hooks/useAppRefresh';
+import { formatEmissionsNumber } from '@/lib/emissionsFormat';
+import { formatEmissionsAxisTick, formatEmissionsTooltipValue } from '@/lib/emissionsChartFormat';
 import { getLocationById } from '@/features/locations/services/locationService';
 import { LocationStatusBadge } from '@/features/locations/components/LocationStatusBadge';
 import {
@@ -35,7 +37,7 @@ interface LoadedDetail {
 const LOADING_BEFORE_FIRST_FETCH = true;
 const NO_ERROR_MESSAGE = '';
 
-const formatNumber = (value: number) =>
+const formatAmount = (value: number) =>
   new Intl.NumberFormat('ja-JP', {
     maximumFractionDigits: 3,
   }).format(value);
@@ -288,7 +290,7 @@ export const LocationDetail = ({ locationId }: { locationId: string }) => {
                         <span
                           style={{ fontFamily: 'var(--font-serif)', fontWeight: 600, fontSize: '30px', lineHeight: 1 }}
                         >
-                          {formatNumber(displayedDetail.totals[card.key])}
+                          {formatEmissionsNumber(displayedDetail.totals[card.key])}
                         </span>
                         <span className="text-xs text-text-muted">t-CO2e</span>
                       </div>
@@ -326,8 +328,16 @@ export const LocationDetail = ({ locationId }: { locationId: string }) => {
                       <BarChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border)" />
                         <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: 'var(--color-text-label)' }} />
-                        <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: 'var(--color-text-label)' }} width={44} />
+                        <YAxis
+                          axisLine={false}
+                          tickLine={false}
+                          tick={{ fontSize: 11, fill: 'var(--color-text-label)' }}
+                          // 目盛りにカンマが付くため、「10,000」以上の目盛りが左端で欠けない幅にする。
+                          width={60}
+                          tickFormatter={formatEmissionsAxisTick}
+                        />
                         <Tooltip
+                          formatter={value => formatEmissionsTooltipValue(value)}
                           contentStyle={{
                             backgroundColor: 'var(--color-bg-card)',
                             border: '1px solid var(--color-border)',
@@ -366,7 +376,7 @@ export const LocationDetail = ({ locationId }: { locationId: string }) => {
                       カテゴリ別内訳
                     </h3>
                     <span style={{ fontSize: '12px', color: 'var(--color-text-label)' }}>
-                      計 {formatNumber(displayedDetail.totals.total)} t-CO2e
+                      計 {formatEmissionsNumber(displayedDetail.totals.total)} t-CO2e
                     </span>
                   </div>
 
@@ -386,10 +396,10 @@ export const LocationDetail = ({ locationId }: { locationId: string }) => {
                             <td className="py-3 pr-4 font-bold">{row.label}</td>
                             <td className="py-3 pr-4 text-right">
                               {row.amounts
-                                .map(entry => `${formatNumber(entry.amount)} ${entry.unit}`)
+                                .map(entry => `${formatAmount(entry.amount)} ${entry.unit}`)
                                 .join(' / ')}
                             </td>
-                            <td className="py-3 pr-4 text-right font-medium">{formatNumber(row.emissions)}</td>
+                            <td className="py-3 pr-4 text-right font-medium">{formatEmissionsNumber(row.emissions)}</td>
                             <td className="py-3 pl-4">
                               <div className="flex items-center gap-3">
                                 <div
