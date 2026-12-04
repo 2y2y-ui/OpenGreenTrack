@@ -183,6 +183,8 @@ const places = (count: number) =>
     person: '', status: 'active' as const,
   }));
 const sessionExpired = 'ログイン情報が確認できませんでした。再度ログインしてから取り込み直してください';
+const permissionDenied =
+  '書き込みの権限が確認できませんでした。再度ログインしてから取り込み直してください。解消しない場合は、組織の管理者にお問い合わせください';
 const jwtExpired: QueryResult = { data: null, status: 401, error: { code: 'PGRST301', message: 'JWT expired' } };
 
 describe('addLocations: リクエスト全体が原因の失敗', () => {
@@ -224,13 +226,23 @@ describe('addLocations: リクエスト全体が原因の失敗', () => {
     expect(singleInserts()).toHaveLength(0);
   });
 
+  it('anon として送られた拒否（401 / 42501）は、コードより先にステータスを見て再ログインを案内する', async () => {
+    resolveInserts(() => ({ data: null, status: 401, error: { code: '42501', message: 'permission denied for table locations' } }));
+
+    const result = await addLocations(places(300));
+
+    expect(result.failures).toEqual([]);
+    expect(result.stopped).toEqual({ reason: sessionExpired, unconfirmedCount: 0 });
+    expect(singleInserts()).toHaveLength(0);
+  });
+
   it('RLS による拒否（403 / 42501）でも入れ直さない', async () => {
     resolveInserts(() => ({ data: null, status: 403, error: { code: '42501', message: 'new row violates row-level security policy' } }));
 
     const result = await addLocations(places(300));
 
     expect(result.failures).toEqual([]);
-    expect(result.stopped).toEqual({ reason: sessionExpired, unconfirmedCount: 0 });
+    expect(result.stopped).toEqual({ reason: permissionDenied, unconfirmedCount: 0 });
     expect(singleInserts()).toHaveLength(0);
   });
 
