@@ -139,7 +139,7 @@ export const ScopeAnalysis = () => {
         <div className="gt-card" style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
           <p style={{ margin: 0 }}>算定年度が登録されていません。企業設定から年度を追加してください。</p>
           <Link href="/settings/company" className="gt-btn" style={{ marginTop: '12px' }}>
-            企業設定へ
+            企業・メンバー設定へ
           </Link>
         </div>
       </div>

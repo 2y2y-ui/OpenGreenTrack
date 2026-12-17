@@ -125,6 +125,15 @@ describe('LocationDetail', () => {
     expect(buttonByText(rendered.container, '再試行')).toBeUndefined();
   });
 
+  it('算定年度が 1 件も無いとき、設定画面へのボタンをナビと同じ「企業・メンバー設定へ」と表示する', async () => {
+    vi.mocked(useFiscalYear).mockReturnValue(fiscalYearValue({ fiscalYearId: null, fiscalYear: '', fiscalYears: [] }));
+    rendered = render(<LocationDetail locationId={LOCATION_ID} />);
+    await flushPromises();
+
+    const link = rendered.container.querySelector<HTMLAnchorElement>('a[href="/settings/company"]');
+    expect(link?.textContent?.trim()).toBe('企業・メンバー設定へ');
+  });
+
   it('形の違う ID の URL は、問い合わせずに「拠点が見つかりません」にする', async () => {
     rendered = render(<LocationDetail locationId="not-a-uuid" />);
     await flushPromises();

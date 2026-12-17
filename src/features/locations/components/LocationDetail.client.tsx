@@ -201,7 +201,7 @@ export const LocationDetail = ({ locationId }: { locationId: string }) => {
           <Card className="text-sm text-text-muted">
             <p className="m-0">算定年度が登録されていません。企業設定から年度を追加してください。</p>
             <Link href="/settings/company" className="gt-btn mt-4">
-              企業設定へ
+              企業・メンバー設定へ
             </Link>
           </Card>
         ) : (
